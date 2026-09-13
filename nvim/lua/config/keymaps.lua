@@ -40,13 +40,9 @@ set('n', '<c-k>', '<c-w><c-k>')
 set('n', '<c-l>', '<c-w><c-l>')
 set('n', '<c-h>', '<c-w><c-h>')
 
--- move around tabs
--- vim.keymap.set('n', 'L', ':tabnext<CR>', { desc = 'Next Tab' })
--- vim.keymap.set('n', 'H', ':tabprevious<CR>', { desc = 'Previous Tab' })
-
 -- buffers
-set('n', 'L', ':bnext<CR>', { desc = 'Next Buffer', silent = true })
-set('n', 'H', ':bprevious<CR>', { desc = 'Previous Buffer', silent = true })
+set('n', 'L', ':bnext<CR>', { desc = 'Next Buffer' })
+set('n', 'H', ':bprevious<CR>', { desc = 'Previous Buffer' })
 
 set('n', '<leader>x', '<cmd>.lua<CR>', { desc = 'Execute the current line' })
 set('n', '<leader><leader>x', '<cmd>source %<CR>', { desc = 'Execute the current file' })

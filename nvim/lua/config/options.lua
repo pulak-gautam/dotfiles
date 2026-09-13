@@ -5,7 +5,7 @@ opt.mouse = 'a'
 opt.showmode = true
 
 opt.cursorline = true
-opt.scrolloff = 10
+opt.scrolloff = 2
 
 -- live preview :subsitution
 opt.inccommand = 'split'
