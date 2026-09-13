@@ -17,7 +17,6 @@ return {
           ['<C-k>'] = false,
           ['<C-j>'] = false,
           ['<M-h>'] = 'actions.select_split',
-          ['Esc'] = 'actions.close',
         },
         win_options = {
           winbar = '%{v:lua.CustomOilBar()}',
