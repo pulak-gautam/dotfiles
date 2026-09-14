@@ -28,12 +28,21 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 })
 
 -- Source - https://stackoverflow.com/a/78501693
-vim.api.nvim_create_autocmd({ "FileType" }, {
-  group = vim.api.nvim_create_augroup("FormatOptions", { clear = true }),
-  pattern = { "*" },
+vim.api.nvim_create_autocmd({ 'FileType' }, {
+  group = vim.api.nvim_create_augroup('FormatOptions', { clear = true }),
+  pattern = { '*' },
   callback = function()
-    vim.opt_local.fo:remove("o")
-    vim.opt_local.fo:remove("r")
+    vim.opt_local.fo:remove 'o'
+    vim.opt_local.fo:remove 'r'
   end,
 })
 
+vim.api.nvim_create_autocmd('TermOpen', {
+  group = vim.api.nvim_create_augroup('TerminalKeymaps', { clear = true }),
+  callback = function(args)
+    local opts = { buffer = args.buf, silent = true }
+
+    vim.keymap.set('t', '<C-q>', '<C-\\><C-n><cmd>q<CR>', opts)
+    vim.keymap.set('n', '<C-q>', '<cmd>q<CR>', opts)
+  end,
+})

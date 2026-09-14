@@ -16,7 +16,12 @@ return {
   },
 
   opts = {
-    keymap = { preset = 'default' },
+    keymap = {
+      preset = 'default',
+      ['<C-n>'] = { 'select_next', 'fallback' },
+      ['<C-p>'] = { 'select_prev', 'fallback' },
+      ['<C-f>'] = { 'accept', 'fallback' },
+    },
 
     appearance = {
       nerd_font_variant = 'mono',

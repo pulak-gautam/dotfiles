@@ -75,6 +75,14 @@ return {
     end,
     keys = {
       { '<leader>gg', function() require('gitsigns').setqflist 'all' end, mode = { 'n' } },
+      {
+        '<leader>gh',
+        function()
+          require('gitsigns').change_base(nil, true)
+          require('gitsigns').setqflist 'all'
+        end,
+        mode = { 'n' },
+      },
     },
   },
   {
@@ -115,5 +123,9 @@ return {
     branch = 'master',
     lazy = false,
     config = function() end,
+  },
+  {
+    'skywind3000/asyncrun.vim',
+    config = function() vim.g.asyncrun_open = 10 end,
   },
 }

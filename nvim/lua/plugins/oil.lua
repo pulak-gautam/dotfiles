@@ -16,7 +16,11 @@ return {
           ['<C-l>'] = false,
           ['<C-k>'] = false,
           ['<C-j>'] = false,
-          ['<M-h>'] = 'actions.select_split',
+
+          ['<C-s>'] = { 'actions.select', opts = { horizontal = true } },
+          ['<C-v>'] = { 'actions.select', opts = { vertical = true } },
+          ['<C-u>'] = 'actions.preview_scroll_up',
+          ['<C-d>'] = 'actions.preview_scroll_down',
         },
         win_options = {
           winbar = '%{v:lua.CustomOilBar()}',
