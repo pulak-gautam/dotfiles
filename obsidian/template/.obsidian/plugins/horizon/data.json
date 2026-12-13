@@ -1,0 +1,54 @@
+{
+  "periods": {
+    "daily": {
+      "enabled": true,
+      "folder": "",
+      "format": "YYYY-MM-DD",
+      "template": ""
+    },
+    "weekly": {
+      "enabled": false,
+      "folder": "",
+      "format": "GGGG-[W]WW",
+      "template": ""
+    },
+    "monthly": {
+      "enabled": false,
+      "folder": "",
+      "format": "YYYY-MM",
+      "template": ""
+    },
+    "yearly": {
+      "enabled": false,
+      "folder": "",
+      "format": "YYYY",
+      "template": ""
+    }
+  },
+  "agentExport": {
+    "enabled": false,
+    "path": ".horizon/agenda.json"
+  },
+  "proposalsPath": ".horizon/proposals.json",
+  "agendaHorizonDays": 14,
+  "previewCharacters": 220,
+  "richCards": true,
+  "showWeekNumbers": true,
+  "showDue": true,
+  "showScheduled": true,
+  "showDone": true,
+  "showNotes": true,
+  "confirmBeforeCreate": true,
+  "daybar": true,
+  "weekNotePreview": true,
+  "lastMode": "month",
+  "google": {
+    "enabled": true,
+    "clientId": "",
+    "clientSecretId": "",
+    "hiddenCalendars": [],
+    "meetingFolder": "Meetings",
+    "meetingTemplate": "",
+    "dayStartHour": 8
+  }
+}

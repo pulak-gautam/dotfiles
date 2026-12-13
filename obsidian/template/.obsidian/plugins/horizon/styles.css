@@ -1,0 +1,2022 @@
+/* Horizon — calendar plugin. All colors and sizes come from Obsidian CSS variables. */
+
+:root {
+  /* Shared hover/press wash easing for every background-color/color/border-color
+     transition in this file (mv-kit §3 micro-feedback tier). Consumes the suite's
+     --cosmos-t-fast duration and --mv-wash easing with Horizon's own pre-existing
+     80ms/ease as the literal fallback, so a Cosmos-less vault renders identically. */
+  --horizon-ease: var(--cosmos-t-fast, 80ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* ============================== Calendar shell ============================== */
+
+.horizon-sidebar {
+  padding: var(--size-4-2) var(--size-4-2) var(--size-4-4);
+}
+
+.horizon-cal {
+  --horizon-cell-gap: 2px;
+  user-select: none;
+}
+
+.horizon-cal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) var(--size-4-1) var(--size-4-2);
+}
+
+.horizon-cal__title {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.horizon-cal__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  flex-shrink: 0;
+}
+
+/* `.horizon-cal__nav-btn` non ha più stile proprio: la scatola, l'hover, il
+   focus e la misura del glifo arrivano da `.mv-icon-btn` (blocco vendored in
+   fondo al file). Resta come gancio di identità per le regole di posizione. */
+
+/* ============================== Month grid ============================== */
+
+.horizon-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--horizon-cell-gap);
+  align-items: stretch;
+}
+
+.horizon-cal__grid--weeks {
+  grid-template-columns: minmax(0, 0.6fr) repeat(7, minmax(0, 1fr));
+}
+
+.horizon-cal__dow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--size-2-1);
+  /* --font-ui-smaller is the app's own floor for UI text — matches the
+     eyebrow-label convention used across the suite (Exo's section labels,
+     SuperBaseTags' group headers), rather than shrinking further. */
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.horizon-cal__dow--week {
+  color: transparent; /* keeps the column aligned without visual noise */
+}
+
+.horizon-cal__weeknum {
+  display: flex;
+  /* Top-aligned with a line box matching the day-number circle, so the week
+     number sits on the same visual line as the day numbers. */
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: var(--size-2-1);
+  line-height: 2em;
+  font-size: calc(var(--font-ui-smaller) * 0.9);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  transition: color var(--horizon-ease), background-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-cal__weeknum:hover {
+    color: var(--text-accent);
+    background-color: var(--background-modifier-hover);
+  }
+}
+
+.horizon-cal__weeknum--has-note {
+  color: var(--text-muted);
+  font-weight: var(--font-semibold);
+}
+
+/* ============================== Day cell (mini) ============================== */
+
+.horizon-cell--mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding-top: var(--size-2-1);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  transition: background-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-cell--mini:hover {
+    background-color: var(--background-modifier-hover);
+  }
+}
+
+.horizon-cell--mini:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.horizon-cell__num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-normal);
+  line-height: 1;
+}
+
+.horizon-cell--other-month .horizon-cell__num {
+  color: var(--text-faint);
+}
+
+.horizon-cell--has-note .horizon-cell__num {
+  font-weight: var(--font-semibold);
+}
+
+.horizon-cell--today .horizon-cell__num {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: var(--font-semibold);
+}
+
+.horizon-cell--active:not(.horizon-cell--today) .horizon-cell__num {
+  box-shadow: inset 0 0 0 1.5px var(--interactive-accent);
+}
+
+/* ============================== Dots ============================== */
+
+.horizon-cell__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 2px;
+  min-height: 4px;
+}
+
+.horizon-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.horizon-dot--note {
+  background-color: var(--interactive-accent);
+}
+
+.horizon-dot--due {
+  background-color: var(--color-orange);
+}
+
+.horizon-dot--overdue {
+  background-color: var(--color-red);
+}
+
+.horizon-dot--scheduled {
+  background-color: var(--color-cyan);
+}
+
+.horizon-dot--done {
+  background-color: var(--color-green);
+}
+
+.horizon-dot--notes {
+  background-color: var(--text-faint);
+}
+
+/* ============================== Full calendar view ============================== */
+
+.horizon-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  container-type: inline-size;
+}
+
+.horizon-view__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-4);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  flex-shrink: 0;
+}
+
+.horizon-view__title {
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-bold);
+  color: var(--text-normal);
+  text-transform: capitalize;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pista, pill attivo e focus ring vengono da .mv-seg (blocco vendored in
+   fondo). Qui resta solo il posizionamento nella griglia dell'header. */
+.horizon-view__modes {
+  justify-self: center;
+}
+
+/* `.horizon-view__mode-btn` è senza stile proprio: geometria, hover, pill
+   attivo e focus arrivano tutti da `.mv-seg > .mv-seg-item`. Lo stato attivo
+   viaggia su aria-pressed — prima era una CLASSE, e il controllo non
+   annunciava alcuno stato a uno screen reader. */
+
+.horizon-view__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  justify-self: end;
+}
+
+.horizon-view__nav-btn {
+  --icon-size: var(--icon-s);
+}
+
+.horizon-view__nav-btn--hidden {
+  display: none;
+}
+
+/* `.horizon-view__today-btn` è un `.mv-chip`: bordo hairline, stessa altezza
+   di riga delle frecce che lo circondano. Nessuna regola propria. */
+
+.horizon-view__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--size-4-2) var(--size-4-4) var(--size-4-4);
+}
+
+.horizon-view__body > div {
+  height: 100%;
+}
+
+.horizon-view__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  /* mv-kit §4 whisper recipe: faint color + the smaller UI-text floor — an
+     empty state is not a call to action. */
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+/* ============================== Month mode (full) ============================== */
+
+.horizon-month {
+  height: 100%;
+}
+
+.horizon-month__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  gap: var(--size-2-1);
+  height: 100%;
+}
+
+.horizon-month__grid--weeks {
+  grid-template-columns: 2.5ch repeat(7, minmax(0, 1fr));
+}
+
+.horizon-month__dow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: var(--size-2-1) var(--size-2-2);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.horizon-month__weeknum {
+  padding-top: var(--size-2-2);
+  line-height: 1.6em;
+}
+
+/* ============================== Day cell (full) ============================== */
+
+.horizon-cell--full {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--size-2-2);
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+  transition: background-color var(--horizon-ease);
+  overflow: hidden;
+}
+
+@media (hover: hover) {
+  .horizon-cell--full:hover {
+    background-color: var(--background-secondary-alt);
+  }
+}
+
+.horizon-cell--full.horizon-cell--other-month {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 var(--border-width) var(--background-modifier-border);
+}
+
+.horizon-cell--full.horizon-cell--today {
+  box-shadow: inset 0 0 0 1.5px var(--interactive-accent);
+}
+
+.horizon-cell--full .horizon-cell__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.horizon-cell--full .horizon-cell__num {
+  width: 1.6em;
+  height: 1.6em;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .horizon-cell--full .horizon-cell__num:hover {
+    background-color: var(--background-modifier-hover);
+  }
+}
+
+.horizon-cell--full.horizon-cell--has-note .horizon-cell__num {
+  color: var(--text-accent);
+}
+
+.horizon-cell--full.horizon-cell--today .horizon-cell__num {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.horizon-cell__chips {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ============================== Chips ============================== */
+
+.horizon-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  padding: 1px var(--size-2-2);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color var(--horizon-ease), color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-chip:hover {
+    background-color: var(--background-modifier-hover);
+    color: var(--text-normal);
+  }
+}
+
+.horizon-chip__marker {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.horizon-chip__check {
+  --horizon-check-color: var(--text-faint);
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--checkbox-radius, 3px);
+  border: 1.5px solid var(--horizon-check-color);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color var(--horizon-ease), border-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-chip__check:hover {
+    border-color: var(--interactive-accent);
+  }
+}
+
+.horizon-chip--due .horizon-chip__check {
+  --horizon-check-color: var(--color-orange);
+}
+
+.horizon-chip--overdue .horizon-chip__check {
+  --horizon-check-color: var(--color-red);
+}
+
+.horizon-chip--scheduled .horizon-chip__check {
+  --horizon-check-color: var(--color-cyan);
+}
+
+.horizon-chip--done .horizon-chip__check {
+  --horizon-check-color: var(--color-green);
+  background-color: var(--color-green);
+}
+
+.horizon-chip--done .horizon-chip__check::after {
+  content: '';
+  position: absolute;
+  inset: 1px 2px 3px 2px;
+  border: solid var(--background-primary);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) scale(0.8);
+}
+
+.horizon-chip--overdue .horizon-chip__label {
+  color: var(--color-red);
+}
+
+.horizon-chip--done .horizon-chip__label {
+  text-decoration: line-through;
+  color: var(--text-faint);
+}
+
+.horizon-chip--note .horizon-chip__marker {
+  background-color: var(--text-faint);
+  border-radius: 1px;
+}
+
+.horizon-chip__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.horizon-chip__badge {
+  font-size: 0.75em;
+  flex-shrink: 0;
+}
+
+.horizon-chip--more {
+  color: var(--text-faint);
+  font-weight: var(--font-medium);
+}
+
+@media (hover: hover) {
+  .horizon-chip--more:hover {
+    color: var(--text-accent);
+  }
+}
+
+.horizon-chip--dragging {
+  opacity: 0.4;
+}
+
+/* Drop-target highlight, shared by every calendar surface. */
+.horizon-drop {
+  box-shadow: inset 0 0 0 2px var(--interactive-accent) !important;
+  background-color: var(--background-modifier-hover) !important;
+}
+
+/* ============================== Overdue triage ============================== */
+
+.horizon-cell__overdue-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--size-2-2);
+  border-radius: var(--radius-s);
+  background-color: rgba(var(--color-red-rgb), 0.15);
+  color: var(--color-red);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-cell__overdue-badge:hover {
+    background-color: rgba(var(--color-red-rgb), 0.3);
+  }
+}
+
+.horizon-cell__mini-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 12px;
+  padding: 0 3px;
+  border-radius: 6px;
+  background-color: var(--color-red);
+  color: var(--text-on-accent);
+  font-size: 8px;
+  font-weight: var(--font-semibold);
+  line-height: 12px;
+  text-align: center;
+}
+
+.horizon-agenda__overdue {
+  box-shadow: inset 0 0 0 1.5px var(--color-red);
+}
+
+.horizon-agenda__head--overdue .horizon-agenda__date {
+  color: var(--color-red);
+}
+
+.horizon-agenda__batch-btn {
+  margin-left: auto;
+  padding: var(--size-2-1) var(--size-2-3);
+  font-size: var(--font-ui-smaller);
+  border-radius: var(--radius-s);
+  border: var(--border-width) solid rgba(var(--color-red-rgb), 0.5);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-red);
+  cursor: pointer;
+  transition: background-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-agenda__batch-btn:hover {
+    background-color: rgba(var(--color-red-rgb), 0.12);
+  }
+}
+
+/* ============================== Note mini-cards ============================== */
+
+.horizon-chip--card {
+  align-items: stretch;
+  gap: var(--size-2-3);
+  padding: var(--size-2-3);
+  /* mv-kit §1: la card consuma il contratto di elevazione del tema. Il raggio
+     era --radius-m, che deriva alla scala generica e non al raggio card della
+     suite: due card della stessa suite si arrotondavano diversamente.
+     Il fondo era var(--background-primary), cioè LETTERALMENTE il canvas —
+     la card era invisibile, la separazione la faceva il solo bordo. Ora è il
+     piolo elevato della palette, con l'ombra a riposo che lo accompagna. */
+  border-radius: var(--mv-r-card, var(--radius-m));
+  background-color: var(--mv-card-bg, var(--background-primary));
+  border: var(--border-width) solid var(--mv-card-border, var(--background-modifier-border));
+  box-shadow: var(--mv-card-rest, none);
+  min-height: 44px;
+  /* mv-kit §6: the border-color/box-shadow wash below eases with --mv-wash
+     (via --horizon-ease); the transform lift is its own physical-settling
+     curve, --mv-lift — the two easings are not interchangeable. */
+  transition: background-color var(--horizon-ease),
+    border-color var(--horizon-ease), box-shadow var(--horizon-ease),
+    transform var(--cosmos-t-fast, 80ms) var(--mv-lift, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (hover: hover) {
+  .horizon-chip--card:hover {
+    /* Era var(--background-primary), lo stesso valore del riposo: l'hover non
+       aveva alcun cambio di superficie, malgrado il commento §6 qui sotto lo
+       desse per esistente. Ora sale di un piolo davvero. */
+    background-color: var(--mv-card-bg-hover, var(--background-secondary));
+    border-color: var(--background-modifier-border-hover);
+    box-shadow: var(--mv-card-lift, var(--shadow-s));
+    /* mv-kit §6: hover richness is colour AND a subtle physical lift, never
+       colour alone — this card had the wash, not the lift. Capped at 1px. */
+    transform: translateY(-1px);
+  }
+}
+
+.horizon-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.horizon-card__title {
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.horizon-card__excerpt {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  line-height: 1.35;
+  /* Il testo troncato sfuma invece di finire in puntini (Craft). Niente
+     --fade-inset: questa scatola non ha padding-bottom, quindi la maschera
+     lavora già sull'ultima riga di testo. -webkit-line-clamp rimosso — con
+     la maschera sommata si vedrebbero i puntini dentro la sfumatura; il
+     max-height riproduce le stesse 2 righe. Entrambe le forme prefissate:
+     Obsidian mobile è WebKit. */
+  max-height: calc(1.35em * 2);
+  overflow: hidden;
+  -webkit-mask-image: var(
+    --mv-fade-mask,
+    linear-gradient(to bottom, black calc(100% - 1.5em), transparent 100%)
+  );
+  mask-image: var(
+    --mv-fade-mask,
+    linear-gradient(to bottom, black calc(100% - 1.5em), transparent 100%)
+  );
+  /* Reserve two lines before the async excerpt resolves so cards don't grow
+     mid-render (most notes have body text, so this covers the common case;
+     the rare excerpt-less note collapses via --empty instead). */
+  min-height: calc(1.35em * 2);
+  opacity: 0;
+  transition: opacity var(--cosmos-t-fast, 120ms) var(--cosmos-native, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.horizon-card__excerpt.is-loaded {
+  opacity: 1;
+}
+
+.horizon-card__excerpt--empty {
+  min-height: 0;
+}
+
+.horizon-card__thumb {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-s);
+  background-size: cover;
+  background-position: center;
+  align-self: center;
+  opacity: 0;
+  transition: opacity var(--cosmos-t-fast, 150ms) var(--cosmos-native, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.horizon-card__thumb.is-loaded {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .horizon-card__excerpt,
+  .horizon-card__thumb {
+    transition: none;
+  }
+}
+
+/* ============================== Period preview panels (sidebar) ============================== */
+
+.horizon-period-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  padding: 0 var(--size-4-1) var(--size-4-2);
+}
+
+.horizon-period-panel__heading-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+}
+
+.horizon-period-panel__heading {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  color: var(--text-muted);
+}
+
+.horizon-period-panel__empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-2-2);
+  padding: var(--size-2-3);
+  border-radius: var(--radius-m);
+  border: 1px dashed var(--background-modifier-border);
+  cursor: pointer;
+  color: var(--text-faint);
+  font-size: var(--font-ui-small);
+  transition: border-color var(--horizon-ease), color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-period-panel__empty:hover {
+    border-color: var(--background-modifier-border-hover);
+    color: var(--text-muted);
+  }
+}
+
+.horizon-period-panel__empty-hint {
+  font-size: var(--font-ui-smaller);
+}
+
+/* Week: a real, larger card — the note's own markdown, feels open-able. */
+.horizon-period-panel--weekly .horizon-chip--card {
+  padding: var(--size-4-2) 5%;
+  min-height: 88px;
+  align-items: stretch;
+  /* Clip content to the card's own rounded corners — otherwise a large
+     radius scale (e.g. Cosmos "Craft") can leave the last rendered line
+     visually poking past the curve, into the sidebar background. */
+  overflow: hidden;
+}
+
+.horizon-period-panel__markdown {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Same recipe as .horizon-card__excerpt (mv-kit "sfuma invece di finire in
+   puntini", d642a89) — --mv-fade-mask with the literal gradient as fallback.
+   No max-height/overflow here: unlike the plain-text excerpt, this box holds
+   rendered markdown (headings, lists, checkboxes); clipping by pixel height
+   independently of createJournalPreview's own line-safe truncation is what
+   cut a checklist mid-item before. The mask just fades this box's own last
+   ~1.5em — real content, not a separate overlay square — only added when
+   the text was actually cut (see period-preview-panel.ts). */
+.horizon-period-panel__markdown--truncated {
+  -webkit-mask-image: var(
+    --mv-fade-mask,
+    linear-gradient(to bottom, black calc(100% - 1.5em), transparent 100%)
+  );
+  mask-image: var(
+    --mv-fade-mask,
+    linear-gradient(to bottom, black calc(100% - 1.5em), transparent 100%)
+  );
+}
+
+.horizon-period-panel__markdown > :first-child {
+  margin-top: 0;
+}
+
+.horizon-period-panel__markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.horizon-period-panel__markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+  margin: var(--size-2-3) 0 var(--size-2-1);
+}
+
+.horizon-period-panel__markdown p {
+  margin: 0 0 var(--size-2-2);
+}
+
+.horizon-period-panel__markdown ul:not(.contains-task-list),
+.horizon-period-panel__markdown ol {
+  margin: 0 0 var(--size-2-2);
+  padding-left: var(--size-4-3);
+}
+
+/* Task lists keep Obsidian's own checkbox-to-text indent untouched — a
+   generic padding-left override here breaks the checkbox's calibrated
+   offset (the fix for the misaligned checkboxes Mario flagged). */
+.horizon-period-panel__markdown .contains-task-list {
+  margin: 0 0 var(--size-2-2);
+}
+
+.horizon-period-panel--weekly .horizon-period-panel__empty {
+  min-height: 88px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* ============================== Ghost chips (agent proposals) ============================== */
+
+.horizon-chip--ghost {
+  border: 1px dashed var(--interactive-accent);
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .horizon-chip--ghost:hover {
+    opacity: 1;
+  }
+}
+
+.horizon-chip__marker--ghost {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--interactive-accent);
+  font-size: 0.8em;
+  line-height: 1;
+}
+
+.horizon-ghost__accept,
+.horizon-ghost__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-s);
+  font-size: 0.8em;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: background-color var(--horizon-ease), color var(--horizon-ease);
+}
+
+.horizon-ghost__accept {
+  margin-left: auto;
+}
+
+@media (hover: hover) {
+  .horizon-ghost__accept:hover {
+    background-color: rgba(var(--color-green-rgb), 0.2);
+    color: var(--color-green);
+  }
+
+  .horizon-ghost__dismiss:hover {
+    background-color: rgba(var(--color-red-rgb), 0.2);
+    color: var(--color-red);
+  }
+}
+
+.horizon-dot--ghost {
+  background: none;
+  border: 1px dashed var(--interactive-accent);
+}
+
+/* ============================== Day popover ============================== */
+
+.horizon-popover {
+  position: fixed;
+  z-index: var(--layer-popover);
+  width: 300px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: var(--size-2-3);
+  border-radius: var(--radius-m);
+  border: var(--border-width) solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+  box-shadow: var(--shadow-l);
+}
+
+.horizon-popover__title {
+  padding: 0 var(--size-2-2) var(--size-2-2);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+  text-transform: capitalize;
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  margin-bottom: var(--size-2-2);
+}
+
+.horizon-popover__chips {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ============================== Week / day mode ============================== */
+
+/* One column template for header, all-day lane and hour grid, so the three
+   rows always line up: a time gutter, then one track per day. */
+.horizon-week {
+  --horizon-gutter-w: 48px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.horizon-week__row {
+  display: grid;
+  grid-template-columns: var(--horizon-gutter-w) repeat(var(--horizon-week-days, 7), minmax(0, 1fr));
+  column-gap: var(--size-2-1);
+}
+
+.horizon-week__header {
+  flex-shrink: 0;
+  padding-bottom: var(--size-2-2);
+}
+
+.horizon-week__head {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  min-width: 0;
+  padding: var(--size-2-3) var(--size-2-3);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition: background-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-week__head:hover {
+    background-color: var(--background-modifier-hover);
+  }
+}
+
+.horizon-week__dow {
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.horizon-week__head--has-note .horizon-week__dow {
+  color: var(--text-accent);
+}
+
+.horizon-week__num {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Narrow columns: the weekday clips instead of running into the number. */
+.horizon-week__head .horizon-week__dow {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.horizon-week__num--today {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: var(--font-semibold);
+}
+
+.horizon-week__lanes {
+  flex-shrink: 0;
+  max-height: 30%;
+  overflow-y: auto;
+  padding-bottom: var(--size-2-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.horizon-week__lane {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 28px;
+  padding: var(--size-2-1);
+  border-radius: var(--radius-s);
+  background-color: var(--background-secondary);
+}
+
+.horizon-week__lane--today {
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+
+.horizon-week__gutter-label {
+  align-self: start;
+  padding-top: var(--size-2-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.horizon-week__scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.horizon-week__grid {
+  position: relative;
+  height: calc(24 * var(--horizon-hour-px, 48px));
+}
+
+.horizon-week__hours {
+  position: relative;
+}
+
+.horizon-week__hour {
+  position: absolute;
+  right: var(--size-2-2);
+  transform: translateY(-50%);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+}
+
+.horizon-week__daycol {
+  position: relative;
+  min-width: 0;
+  border-left: var(--border-width) solid var(--background-modifier-border);
+  background-image: linear-gradient(to bottom, var(--background-modifier-border) var(--border-width), transparent var(--border-width));
+  background-size: 100% var(--horizon-hour-px, 48px);
+}
+
+.horizon-week__daycol--today {
+  background-color: var(--background-secondary);
+}
+
+.horizon-week__now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-red);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.horizon-week__now::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-red);
+}
+
+/* A timed item on the grid. Event colour comes from its Google calendar. */
+.horizon-block {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 2px var(--size-2-2);
+  border: 1px solid var(--background-primary);
+  border-left: 3px solid var(--horizon-event-color, var(--interactive-accent));
+  border-radius: var(--radius-s);
+  background-color: color-mix(in srgb, var(--horizon-event-color, var(--interactive-accent)) 18%, var(--background-primary));
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.25;
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-block:hover {
+    background-color: color-mix(in srgb, var(--horizon-event-color, var(--interactive-accent)) 30%, var(--background-primary));
+  }
+}
+
+.horizon-block--note {
+  --horizon-event-color: var(--text-faint);
+  border-left-style: dashed;
+}
+
+.horizon-block__title {
+  font-weight: var(--font-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.horizon-block__time {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.horizon-block--short {
+  padding-block: 0;
+}
+
+/* Too short for two lines: the title alone, the time is in the tooltip/menu. */
+.horizon-block--short .horizon-block__time {
+  display: none;
+}
+
+.horizon-block--has-note .horizon-block__title::after {
+  content: ' \2022';
+  color: var(--text-accent);
+}
+
+/* Event chips (month, agenda, lanes): calendar-coloured marker. */
+.horizon-chip__marker--event {
+  background-color: var(--horizon-event-color, var(--interactive-accent));
+}
+
+.horizon-chip--allday {
+  background-color: color-mix(in srgb, var(--horizon-event-color, var(--interactive-accent)) 16%, transparent);
+  color: var(--text-normal);
+}
+
+.horizon-chip__badge--note::before {
+  content: '\2022';
+  color: var(--text-accent);
+}
+
+.horizon-week__blank {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  padding: var(--size-2-2);
+}
+
+.horizon-dot--event {
+  background-color: var(--text-muted);
+}
+
+/* ============================== Agenda mode ============================== */
+
+.horizon-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  max-width: 620px;
+  margin-inline: auto;
+  padding-bottom: var(--size-4-4);
+}
+
+.horizon-agenda__day {
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+  overflow: hidden;
+}
+
+.horizon-agenda__day--today {
+  box-shadow: inset 0 0 0 1.5px var(--interactive-accent);
+}
+
+.horizon-agenda__head {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3);
+  padding: var(--size-2-3) var(--size-4-3);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  cursor: pointer;
+  transition: background-color var(--horizon-ease);
+}
+
+@media (hover: hover) {
+  .horizon-agenda__head:hover {
+    background-color: var(--background-modifier-hover);
+  }
+}
+
+.horizon-agenda__date {
+  font-weight: var(--font-medium);
+  color: var(--text-normal);
+  text-transform: capitalize;
+}
+
+.horizon-agenda__badge {
+  padding: 1px var(--size-2-2);
+  border-radius: var(--radius-s);
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+}
+
+.horizon-agenda__note-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--interactive-accent);
+  margin-left: auto;
+}
+
+.horizon-agenda__chips {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--size-2-3);
+}
+
+.horizon-agenda__chips .horizon-chip {
+  padding-block: var(--size-2-1);
+}
+
+/* ============================== Journal mode ============================== */
+
+.horizon-journal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  max-width: 720px;
+  height: auto !important;
+  margin-inline: auto;
+  padding-bottom: var(--size-4-6);
+}
+
+.horizon-journal__context {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--size-4-3);
+  padding: var(--size-2-1) var(--size-2-2) var(--size-2-3);
+}
+
+.horizon-journal__context-copy {
+  min-width: 0;
+}
+
+.horizon-journal__eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.horizon-journal__description {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+}
+
+.horizon-journal__count {
+  flex: 0 0 auto;
+  padding: 2px var(--size-2-2);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.horizon-journal__card {
+  overflow: hidden;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background-color: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  /* mv-kit §6: the border-color/box-shadow wash below eases with --mv-wash
+     (via --horizon-ease); the transform lift is its own physical-settling
+     curve, --mv-lift — the two easings are not interchangeable. */
+  transition: border-color var(--horizon-ease), box-shadow var(--horizon-ease),
+    transform var(--cosmos-t-fast, 80ms) var(--mv-lift, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (hover: hover) {
+  .horizon-journal__card:hover {
+    border-color: var(--background-modifier-border-hover);
+    box-shadow: var(--shadow-m);
+    /* mv-kit §6: hover richness is colour AND a subtle physical lift, never
+       colour alone — this card had the wash, not the lift. Capped at 1px. */
+    transform: translateY(-1px);
+  }
+}
+
+.horizon-journal__head {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  min-height: 42px;
+  padding: var(--size-2-2) var(--size-4-3);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.horizon-journal__date {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--font-medium);
+  color: var(--text-normal);
+  text-transform: capitalize;
+}
+
+.horizon-journal__open,
+.horizon-journal__expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: var(--size-2-1) var(--size-2-2);
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-accent);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+
+.horizon-journal__open {
+  margin-left: auto;
+}
+
+@media (hover: hover) {
+  .horizon-journal__open:hover,
+  .horizon-journal__expand:hover {
+    background-color: var(--background-modifier-hover);
+    color: var(--text-normal);
+  }
+}
+
+.horizon-journal__content {
+  padding: var(--size-4-3) var(--size-4-4);
+  color: var(--text-normal);
+  line-height: 1.55;
+}
+
+.horizon-journal__content :first-child {
+  margin-top: 0;
+}
+
+.horizon-journal__content :last-child {
+  margin-bottom: 0;
+}
+
+.horizon-journal__content input[type='checkbox'] {
+  cursor: default;
+}
+
+.horizon-journal__loading,
+.horizon-journal__empty,
+.horizon-journal__end {
+  /* mv-kit §4 whisper recipe verbatim — was --font-ui-small, one step too
+     large for an empty/loading message. */
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.horizon-journal__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--size-2-2) var(--size-4-3);
+  border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.horizon-journal__end {
+  padding: var(--size-4-2);
+  text-align: center;
+}
+
+@container (max-width: 640px) {
+  .horizon-view__header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--size-2-2) var(--size-4-2);
+    padding: var(--size-2-3) var(--size-4-3);
+  }
+
+  .horizon-view__title {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: var(--font-ui-medium);
+  }
+
+  .horizon-view__nav {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .horizon-view__modes {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .horizon-view__modes::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Solo il flex: la pista scorre in orizzontale, quindi i pill non devono
+     restringersi. Misure e padding restano del primitivo — un override qui
+     sarebbe comunque morto, perché `.mv-seg > .mv-seg-item` è (0,2,0). */
+  .horizon-view__mode-btn {
+    flex: 0 0 auto;
+  }
+
+  .horizon-view__body {
+    padding: var(--size-4-2) var(--size-2-3) var(--size-4-4);
+  }
+
+  .horizon-journal {
+    gap: var(--size-2-3);
+    padding-bottom: var(--size-4-4);
+  }
+
+  .horizon-journal__context {
+    padding-inline: var(--size-2-2);
+  }
+
+  .horizon-journal__description {
+    max-width: 30ch;
+  }
+
+  .horizon-journal__head {
+    padding-inline: var(--size-4-3);
+  }
+
+  .horizon-journal__content {
+    padding: var(--size-4-3);
+  }
+}
+
+/* Bases calendar is content-first: rows grow with their cards. */
+.horizon-bases .horizon-month__grid {
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(90px, auto);
+  height: auto;
+}
+
+.horizon-bases .horizon-cell--full {
+  overflow: visible;
+}
+
+.horizon-bases .horizon-cell__chips {
+  overflow: visible;
+}
+
+/* In cards the title may wrap to two lines — narrow month cells truncate too early. */
+.horizon-chip--card .horizon-card__title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ============================== Hover card (month note chips) ============================== */
+
+.horizon-hovercard {
+  position: fixed;
+  z-index: var(--layer-popover);
+  width: 280px;
+  padding: var(--size-2-3);
+  border-radius: var(--radius-m);
+  border: var(--border-width) solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+  box-shadow: var(--shadow-l);
+  pointer-events: none;
+}
+
+.horizon-hovercard__image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-s);
+  background-size: cover;
+  background-position: center;
+  margin-bottom: var(--size-2-3);
+}
+
+.horizon-hovercard__title {
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+  margin-bottom: 2px;
+}
+
+.horizon-hovercard__excerpt {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Preserve a visible keyboard focus indicator. */
+:is([class^="horizon-"], [class*=" horizon-"]) :is(button, .clickable-icon, [role="button"]):focus-visible {
+  outline: 2px solid var(--interactive-accent) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* ============================== Mobile ==============================
+   On a phone the whole viewport IS the pane, so viewport width is a reliable
+   proxy for "this surface is now touch-width". The base layout is desktop-only
+   (no breakpoints existed), which breaks two ways on mobile:
+   1. Week mode packs seven columns side by side → each ~48px, chips truncate to
+      a couple of letters. Unusable. → stack into a single scrollable list.
+   2. The sidebar mini month relies on `aspect-ratio: 1` day cells to stay square.
+      That aspect-ratio feeds the cell's width back into the grid track in mobile
+      WebKit (Obsidian iOS/iPadOS), sizing the day columns wider than the plain
+      weekday-header spans → day numbers drift out of line with their weekday
+      letters. Pinning row height (aspect-ratio: auto) makes the columns purely
+      1fr text tracks, so headers and days share identical columns. */
+@media (max-width: 480px) {
+  /* Week mode on phones: the gutter shrinks, the grid keeps its shape.
+     Seven tracks are narrow; day mode is the comfortable one here. */
+  .horizon-week {
+    --horizon-gutter-w: 36px;
+  }
+
+  /* Sidebar mini month: fixed row height instead of width-derived aspect-ratio,
+     so the day columns can't outgrow the weekday-header columns. */
+  .horizon-cal--mini .horizon-cell--mini {
+    aspect-ratio: auto;
+    min-height: 2.6em;
+  }
+
+  /* Fixed week-number column (was minmax(0, 0.6fr) — a proportional share that
+     shifts with pane width). A `ch` width keeps the seven day columns identical
+     to their headers regardless of viewport. */
+  .horizon-cal--mini .horizon-cal__grid--weeks {
+    grid-template-columns: 2.4ch repeat(7, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE KIT — 44pt Apple HIG. Il gate è `.is-mobile`, non (pointer: coarse):
+   scelta di suite del 2026-08-04, perché coarse scatta anche su un portatile
+   touch dove il puntatore primario resta il mouse, e lì ingrandire i controlli
+   è sbagliato. `.is-mobile` è il segnale che usa Obsidian stesso.
+
+   Restano qui solo i controlli SENZA primitivo: mode-btn, today-btn e le
+   frecce del calendario ricevono misura di tocco e press-scale dai rispettivi
+   blocchi `.is-mobile` di mv-seg / mv-chip / mv-icon-btn. */
+.is-mobile .horizon-journal__open,
+.is-mobile .horizon-journal__expand {
+  min-height: var(--cosmos-touch-min, 44px);
+}
+
+/* mv-kit §3 MUST: un bersaglio tattile conferma la pressione con una scala,
+   che è solo transform e quindi non provoca layout. */
+.is-mobile .horizon-journal__open:active,
+.is-mobile .horizon-journal__expand:active {
+  transform: scale(var(--cosmos-press-scale, 0.98));
+  transition: transform var(--cosmos-t-fast, 80ms) var(--cosmos-native, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+/* Ridondante con il blocco reduced-motion desktop quando Cosmos c'è (azzera
+   --cosmos-t-* a livello di token), ma il fallback letterale di 80ms resta
+   vivo senza Cosmos: il caso no-Cosmos ha bisogno anche di questo. */
+@media (prefers-reduced-motion: reduce) {
+  .is-mobile .horizon-journal__open:active,
+  .is-mobile .horizon-journal__expand:active {
+    transition: none;
+  }
+}
+
+/* ============================== Daybar ============================== */
+/* Date-stepper pill in la view-header della nota giornaliera. Frecce e ＋ sono
+   `.mv-icon-btn`, l'etichetta è `.mv-chip` — i primitivi di suite, non più
+   `.clickable-icon` nudo. Il pill in sé resta trasparente: nessuna superficie
+   decorativa dietro la tab bar. */
+.horizon-daybar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  margin-right: var(--size-4-1);
+}
+
+/* Tinge solo l'affordance di creazione; le frecce restano nel colore neutro
+   del primitivo. */
+.horizon-daybar-create {
+  color: var(--interactive-accent);
+}
+
+/* Il caret pieno delle frecce sta piccolo dentro la sua scatola da 24 unità —
+   alla misura di default del primitivo (16px) resta una scheggia. Ingrandito
+   qui invece di cambiare glifo: la forma è giusta, era solo il peso ottico
+   sbagliato. Selettore a tre classi (0,3,0): batte `.mv-icon-btn .svg-icon`
+   del blocco vendored per peso proprio, non per ordine di sorgente. */
+.horizon-daybar .horizon-daybar-arrow .svg-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* L'etichetta è un `.mv-chip` senza bordo: un bottone di testo discreto che
+   apre il calendario, non un filtro — qui il bordo hairline del primitivo
+   affollerebbe un pill che ha già le frecce come cornice visiva.
+   Selettore a due classi, non una: il blocco vendored sta più in basso nel
+   file e la sua `border: 1px solid …` è uno shorthand che riscriverebbe anche
+   il colore a parità di specificità — stessa leva del fix sull'svg qui sopra. */
+.horizon-daybar .horizon-daybar-label {
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.horizon-daybar.is-pending .horizon-daybar-label {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* Date-picker popover — the floating shell only. Its contents reuse Horizon's
+   own calendar classes (.horizon-cal*, .horizon-cell--mini), so the grid,
+   day numbers, today/active/has-note states and any Cosmos/theme overrides
+   come for free and match the sidebar mini-calendar exactly. */
+.horizon-datepicker {
+  position: fixed;
+  z-index: var(--layer-menu);
+  width: 264px;
+  padding: var(--size-4-2);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+}
+.horizon-datepicker .horizon-cal__header {
+  padding-top: 0;
+}
+
+/* Mobile (phone): arrows-only. Dropping the label removes the popover trigger
+   too — compact ‹ › prev/next that don't crowd the header. The ＋ create
+   affordance still surfaces in the pending state. */
+.is-phone .horizon-daybar-label {
+  display: none;
+}
+.is-phone .horizon-daybar {
+  margin-right: var(--size-2-1);
+}
+
+/* >>> VENDORED marioverse-kit/css/mv-seg.css — non editare qui >>> */
+/* marioverse-kit · mv-seg — controllo segmentato (uno-di-N).
+ *
+ * Un pill che siede in una pista incassata. Masonry, TabX, Horizon e Runway
+ * facevano lo stesso lavoro con quattro aspetti diversi nello stesso vault, e
+ * Runway per giunta con una convenzione di stato divergente (`.is-active`
+ * invece di aria-pressed), quindi non annunciava nulla a uno screen reader.
+ *
+ * CONVENZIONE DI STATO: `aria-pressed` (o `aria-selected`). Mai una classe.
+ * Lo stato di un controllo è informazione, non decorazione: se vive solo in
+ * una classe, esiste soltanto per chi vede.
+ *
+ * VINCOLI (intersezione dei contratti di stile dei consumatori):
+ *   · zero hex — `black`, `transparent`, color-mix()
+ *   · ogni ms/cubic-bezier dentro var(--token, …) sulla STESSA riga fisica
+ *   · zero !important — i ratchet dei plugin scendono soltanto
+ *   · ogni :hover dentro @media (hover: hover)
+ *   · knob interni --mvc-*, MAI --mv- o --cosmos-
+ *   · un blocco prefers-reduced-motion
+ *
+ * Consumatori: copia vendored in styles.css fra i marcatori, via sync.sh.
+ * Si modifica QUI.
+ */
+
+/* Il selettore FIGLIO non è cosmetico: app.css stila
+   `button:not(.clickable-icon)` a specificità (0,1,1), e una classe singola
+   (0,1,0) perde — è il motivo per cui masonry pagava tre !important su
+   .masonry-select. `.mv-seg > .mv-seg-item` è (0,2,0) e vince per peso
+   proprio. Non appiattirlo mai in un selettore solo. */
+.mv-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--mv-control-inset, 3px);
+  /* Concentrico: raggio esterno = raggio interno + padding. */
+  border-radius: calc(var(--mv-r1, 6px) + var(--mv-control-inset, 3px));
+  /* La pista è un INCASSO, quindi una velatura di nero: deve stare SOTTO la
+     superficie su cui poggia, qualunque essa sia. Prima usava
+     --background-modifier-hover, che è una velatura di BIANCO — misurato su
+     realcraft, la pista finiva a #2e2e2e e il pill attivo a #282828, cioè il
+     pill era più scuro della pista dentro cui sta. Stessa inversione delle
+     card, in miniatura. Una velatura translucida funziona su ogni palette
+     senza che ognuna debba dichiarare la propria pista. */
+  background: color-mix(in srgb, black 10%, transparent);
+}
+
+.mv-seg > .mv-seg-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mv-control-gap, 6px);
+  /* Il pill è l'altezza di riga MENO l'inset della pista, non l'altezza di
+     riga: è la pista che deve tornare pari agli altri controlli della toolbar.
+     Vedi la nota sulla scala in cosmos-tokens.css. */
+  min-width: var(--mv-control-item-h, 24px);
+  height: var(--mv-control-item-h, 24px);
+  padding: 0 var(--mv-control-pad, 8px);
+  border: 0;
+  border-radius: var(--mv-r1, 6px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-normal, 400);
+  cursor: var(--cursor, pointer);
+  transition:
+    background-color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1)),
+    color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* Il pill attivo usa --mv-card-bg, la superficie elevata del contratto, NON
+   --background-primary: su Cosmos dark il canvas È background-primary, e una
+   toolbar poggia sul canvas — misurato, il pill risultava più scuro dello
+   sfondo su cui stava, incassato invece che sollevato. */
+.mv-seg > .mv-seg-item[aria-pressed='true'],
+.mv-seg > .mv-seg-item[aria-selected='true'] {
+  background: var(--mv-card-bg, var(--background-primary));
+  box-shadow: var(--shadow-tactile);
+  color: var(--text-normal);
+  font-weight: var(--font-medium, 500);
+}
+
+@media (hover: hover) {
+  .mv-seg > .mv-seg-item:hover {
+    color: var(--text-normal);
+  }
+
+  .mv-seg > .mv-seg-item[aria-pressed='true']:hover,
+  .mv-seg > .mv-seg-item[aria-selected='true']:hover {
+    background: var(--mv-card-bg-hover, var(--background-primary));
+  }
+}
+
+.mv-seg > .mv-seg-item:focus-visible {
+  outline: var(--cosmos-focus-ring, 2px solid var(--interactive-accent));
+  outline-offset: var(--cosmos-focus-offset, 1px);
+}
+
+.mv-seg > .mv-seg-item .svg-icon {
+  width: var(--mv-control-icon, 16px);
+  height: var(--mv-control-icon, 16px);
+}
+
+/* Touch: `.is-mobile` è il segnale che usa Obsidian stesso, non
+   (pointer: coarse). Scelta di suite del 2026-08-04: coarse scatta anche su un
+   portatile touch dove il mouse resta il puntatore primario, e lì ingrandire i
+   controlli è sbagliato. */
+.is-mobile .mv-seg > .mv-seg-item {
+  min-width: var(--mv-control-h-touch, 44px);
+  height: var(--mv-control-h-touch, 44px);
+}
+
+.is-mobile .mv-seg > .mv-seg-item:active {
+  transform: scale(var(--cosmos-press-scale, 0.98));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-seg > .mv-seg-item {
+    transition-duration: 0.01ms;
+  }
+}
+/* <<< fine blocco vendored <<< */
+
+/* >>> VENDORED marioverse-kit/css/mv-icon-btn.css — non editare qui >>> */
+/* marioverse-kit · mv-icon-btn — bottone quadrato, solo icona.
+ *
+ * L'archetipo più ripetuto della suite, e il più divergente: Horizon lo faceva
+ * a 28px con `.horizon-cal__nav-btn`, Runway a 26px con `.runway-iconbtn`, e
+ * il date-picker di Horizon — stesso ruolo, stessa riga di header — usava
+ * `.clickable-icon` nudo, quindi senza box, raggio né hover. Tre trattamenti
+ * per un lavoro solo.
+ *
+ * Deliberatamente NON è `clickable-icon` di core: la sua area di tocco e il
+ * suo padding variano quanto basta a leggersi come un controllo di un'altra
+ * famiglia accanto al resto della chrome della suite.
+ *
+ * ⛔ VA SU UN <div role="button">, MAI SU UN <button>. Misurato il 2026-08-04:
+ * su un <button> una regola a classe singola (0,1,0) perde `background` e
+ * `padding` contro `button:not(.clickable-icon)` di app.css, che è (0,1,1) —
+ * passano solo height, border-color e radius, cioè si ottiene un controllo
+ * mezzo stilato. `.mv-seg` se lo può permettere perché il suo selettore figlio
+ * è (0,2,0); qui non c'è un genitore da cui prendere peso. Usa `makeButtonLike`
+ * (o equivalente) per role/tabIndex/aria-label e la tastiera.
+ *
+ * VINCOLI: vedi mv-seg.css. Consumatori via sync.sh; si modifica QUI.
+ */
+
+.mv-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--mv-control-h, 28px);
+  height: var(--mv-control-h, 28px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--mv-r1, 6px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: var(--cursor, pointer);
+  transition:
+    background-color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1)),
+    color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.mv-icon-btn .svg-icon {
+  width: var(--mv-control-icon, 16px);
+  height: var(--mv-control-icon, 16px);
+}
+
+@media (hover: hover) {
+  .mv-icon-btn:hover {
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+  }
+}
+
+.mv-icon-btn:focus-visible {
+  outline: var(--cosmos-focus-ring, 2px solid var(--interactive-accent));
+  outline-offset: var(--cosmos-focus-offset, 1px);
+}
+
+/* Acceso — es. un filtro attivo, un pannello aperto. */
+.mv-icon-btn.is-on {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+/* Rivelato all'hover del contenitore (azioni di riga, azioni di gruppo).
+   Su touch non esiste hover: `.is-mobile` le forza visibili più sotto. */
+.mv-icon-btn--reveal {
+  opacity: 0;
+  transition:
+    opacity var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1)),
+    background-color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1)),
+    color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.mv-icon-btn--reveal:focus-visible {
+  opacity: 1;
+}
+
+/* Touch: il bersaglio cresce a 44pt SENZA ingrandire il glifo — un'icona da
+   16px dentro una scatola da 44 resta un'icona, non diventa un cartello.
+   `.is-mobile`, non (pointer: coarse): vedi la nota in mv-seg.css. */
+.is-mobile .mv-icon-btn {
+  width: var(--mv-control-h-touch, 44px);
+  height: var(--mv-control-h-touch, 44px);
+}
+
+.is-mobile .mv-icon-btn--reveal {
+  opacity: 1;
+}
+
+.is-mobile .mv-icon-btn:active {
+  transform: scale(var(--cosmos-press-scale, 0.98));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-icon-btn {
+    transition-duration: 0.01ms;
+  }
+}
+/* <<< fine blocco vendored <<< */
+
+/* >>> VENDORED marioverse-kit/css/mv-chip.css — non editare qui >>> */
+/* marioverse-kit · mv-chip — controllo a etichetta, con stato acceso/spento.
+ *
+ * Il filtro, il preset, il "Oggi", la scelta rapida. Diverso dal segmentato
+ * perché NON è uno-di-N: un chip può essere acceso da solo, o insieme ad altri.
+ * Per questo lo stato è `aria-pressed` su un toggle, mai `aria-selected`.
+ *
+ * Prima di questo file: Runway aveva `.runway-fchip` (bordo + tinta accento),
+ * `.runway-pill` (999px, sfondo secondario) e `.runway-quick-add__chip`
+ * (identico a pill ma dichiarato a parte); Horizon aveva
+ * `.horizon-view__today-btn`. Quattro implementazioni, tre altezze, due raggi.
+ *
+ * ⛔ VA SU UN <div role="button">, MAI SU UN <button> — stessa misura e stessa
+ * ragione documentate in mv-icon-btn.css: a classe singola un <button> perde
+ * `background` e `padding` contro app.css e resta stilato a metà.
+ *
+ * Due varianti, e la differenza è semantica, non estetica:
+ *   · default  — bordo hairline, per un chip che si accende (filtro, preset)
+ *   · --pill   — full-round e pieno, per un'AZIONE in una barra di selezione
+ *
+ * VINCOLI: vedi mv-seg.css. Consumatori via sync.sh; si modifica QUI.
+ */
+
+.mv-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mv-control-gap, 6px);
+  height: var(--mv-control-h, 28px);
+  max-width: 14em;
+  padding: 0 var(--mv-control-pad, 8px);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--mv-r1, 6px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-small);
+  white-space: nowrap;
+  cursor: var(--cursor, pointer);
+  transition:
+    background-color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1)),
+    border-color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1)),
+    color var(--cosmos-t-fast, 140ms) var(--mv-wash, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.mv-chip__label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* Slot icona a sinistra — dice DI COSA parla il chip. */
+.mv-chip__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--text-faint);
+}
+
+.mv-chip .svg-icon {
+  flex: 0 0 auto;
+  width: var(--mv-control-icon, 16px);
+  height: var(--mv-control-icon, 16px);
+  color: var(--text-faint);
+}
+
+/* Slot caret a destra — dice che il chip APRE un menu. Volutamente più piccolo
+   del glifo di sinistra: è un'indicazione di comportamento, non contenuto, e
+   alla stessa misura i due si leggerebbero come una coppia di icone. */
+.mv-chip__caret {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-right: calc(var(--mv-control-pad, 8px) / -4);
+  color: var(--text-faint);
+}
+
+.mv-chip__caret .svg-icon {
+  width: calc(var(--mv-control-icon, 16px) * 0.75);
+  height: calc(var(--mv-control-icon, 16px) * 0.75);
+}
+
+/* Acceso: l'accento tinge il bordo e vela lo sfondo, non riempie. Un chip
+   pieno di accento urla quanto un bottone primario, e un filtro non è
+   l'azione principale di nessuna schermata. */
+.mv-chip.is-on {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  color: var(--text-normal);
+}
+
+.mv-chip.is-on .svg-icon {
+  color: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .mv-chip:hover {
+    border-color: var(--background-modifier-border-hover);
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+  }
+
+  .mv-chip.is-on:hover {
+    background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+  }
+}
+
+.mv-chip:focus-visible {
+  outline: var(--cosmos-focus-ring, 2px solid var(--interactive-accent));
+  outline-offset: var(--cosmos-focus-offset, 1px);
+}
+
+/* Variante AZIONE — full-round e piena. Vive nelle barre di selezione, dove
+   un comando deve leggersi come tale e non come un filtro spento. */
+.mv-chip--pill {
+  border-radius: 999px;
+  background: var(--background-secondary);
+}
+
+.mv-chip--pill.is-on {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+@media (hover: hover) {
+  .mv-chip--pill.is-on:hover {
+    background: var(--interactive-accent-hover, var(--interactive-accent));
+  }
+}
+
+/* Touch: vedi la nota in mv-seg.css sul perché `.is-mobile` e non coarse. */
+.is-mobile .mv-chip {
+  height: var(--mv-control-h-touch, 44px);
+}
+
+.is-mobile .mv-chip:active {
+  transform: scale(var(--cosmos-press-scale, 0.98));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-chip {
+    transition-duration: 0.01ms;
+  }
+}
+/* <<< fine blocco vendored <<< */
+
+/* Narrow week heads: the overdue badge must not wrap under the day number. */
+.horizon-week__head .horizon-cell__overdue-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0 var(--size-2-1);
+}
